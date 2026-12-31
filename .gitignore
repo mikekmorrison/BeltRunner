@@ -1,0 +1,8 @@
+._*
+.DS_Store
+__MACOSX/
+*.zip
+*.log
+__pycache__/
+*.pyc
+scratch/
