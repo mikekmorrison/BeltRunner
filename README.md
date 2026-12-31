@@ -11,11 +11,11 @@ Hard-sci-fi grounded tactical RPG for the **Anbernic RG35XX SP** (`640x480`, muO
 
 1. Download [`scripts/Update_BeltRunner.sh`](scripts/Update_BeltRunner.sh) and copy it into your `ROMS/Ports/` folder right next to `BeltRunner.sh` (**one time only**).
 2. On Wi-Fi, launch **Ports → Update_BeltRunner** on your RG35XX SP.
-3. The script downloads `BeltRunner_latest.zip` to `/tmp`, verifies the zip with `unzip -tq` **before** touching your installed game, prints the version upgrade (`old -> new`), swaps `main.lua` / `src/` / `assets/` (leaving your LÖVE2D saves intact), and writes a log to `Update_BeltRunner_log.txt`.
+3. The script checks the latest GitHub Release tag, downloads that tag's archive to `/tmp`, verifies the zip with `unzip -tq` **before** touching your installed game, prints the version upgrade (`old -> new`), and swaps only `main.lua` / `src/` / `assets/` (leaving your LÖVE2D saves intact), and writes a log to `Update_BeltRunner_log.txt`.
 
 ## Manual Install
 
-Download `BeltRunner_v5.9_HD.zip` (or `BeltRunner_latest.zip`) from [**Releases**](https://github.com/mikekmorrison/BeltRunner/releases/latest), unzip it, and replace `main.lua`, `src/`, and `assets/` inside your `BeltRunner/` port folder.
+Download the latest source zip from [**Releases**](https://github.com/mikekmorrison/BeltRunner/releases/latest) (or `BeltRunner_v5.9_HD.zip` from Google Drive), unzip it, and copy `main.lua`, `src/`, and `assets/` into your `BeltRunner/` port folder.
 
 *(macOS users: run `dot_clean -m /Volumes/YOUR_SD/ports/BeltRunner && sync` before ejecting.)*
 
