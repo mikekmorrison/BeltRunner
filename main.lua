@@ -572,7 +572,7 @@ local function updateExplore(dt)
         if p.overheated and p.heat <= 0 then p.overheated = false; S.setStatusMsg("Weapon vented! Ready to fire.", 1.5) end
     end
 
-    local isCombatMap = (S.Game.map_id == "HUB_DUNGEON" or S.Game.map_id == "BOARDING" or S.Game.map_id == "SLUM_HIDEOUT" or S.Game.map_id == "MARS_LOCKUP")
+    local isCombatMap = (S.Game.map_id == "HUB_DUNGEON" or S.Game.map_id == "BOARDING" or S.Game.map_id == "SLUM_HIDEOUT" or S.Game.map_id == "MARS_LOCKUP" or S.Game.map_id == "MARS_SHAFT")
     local inCombat = (isCombatMap and #E.enemies > 0)
     for idx, s in ipairs(E.squad) do AI.updateSquadMember(s, idx, dt, 156 * hSpd, inCombat) end
 
@@ -736,7 +736,7 @@ local function updateExplore(dt)
             World.startDoorTransition(enterB, enterB.target, msg, false); return
         end
 
-    elseif S.Game.map_id == "INT_CANTINA" or S.Game.map_id == "INT_OFFICE" or S.Game.map_id == "INT_DEPOT" or S.Game.map_id == "INT_EMBASSY" or S.Game.map_id == "INT_SLUM_SHOP" or S.Game.map_id == "INT_MCRN_CMD" or S.Game.map_id == "INT_WAR_MESS" or S.Game.map_id == "INT_MCRN_DEPOT" then
+    elseif S.Game.map_id == "INT_CANTINA" or S.Game.map_id == "INT_OFFICE" or S.Game.map_id == "INT_DEPOT" or S.Game.map_id == "INT_EMBASSY" or S.Game.map_id == "INT_SLUM_SHOP" or S.Game.map_id == "INT_MCRN_CMD" or S.Game.map_id == "INT_WAR_MESS" or S.Game.map_id == "INT_MCRN_DEPOT" or S.Game.map_id == "INT_MARS_CANTEEN" or S.Game.map_id == "INT_MARS_FRONTIER" or S.Game.map_id == "INT_VALLIS_YARD" then
         if World.getTile(p.x, p.y) == 8 and E.door_cooldown <= 0 then
             World.startDoorTransition(nil, "HUB_TOWN_RETURN", nil, true); return
         end
@@ -793,7 +793,7 @@ local function updateExplore(dt)
             local bonusTxt = ""
             if math.random() < 0.35 then bonusTxt = " + " .. S.grantRandomRelic() end
 
-            if S.Game.map_id == "HUB_DUNGEON" or S.Game.map_id == "SLUM_HIDEOUT" or S.Game.map_id == "MARS_LOCKUP" then
+            if S.Game.map_id == "HUB_DUNGEON" or S.Game.map_id == "SLUM_HIDEOUT" or S.Game.map_id == "MARS_LOCKUP" or S.Game.map_id == "MARS_SHAFT" then
                 Save.saveCheckpoint()
                 World.loadMap("HUB_TOWN", string.format("BREACH CLEAR! +%d CR & +75 XP! Dungeon re-seeded!%s", rew, bonusTxt), {
                     spawn_x = S.HubMemory.return_x, spawn_y = S.HubMemory.return_y

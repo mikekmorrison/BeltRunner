@@ -71,7 +71,7 @@ Whenever you move work from one AI to another (e.g., Muse -> Antigravity -> Grok
 ```text
 === BELT RUNNER HANDOFF ===
 From: <AI Name & Role>  ->  To: <Next AI Name & Role>
-Base Version: v5.9 HD
+Base Version: v6.0 HD
 Goal: <1-sentence task>
 Files Modified / Added: <exact paths>
 Invariants / Contracts: <e.g., new map_id "INT_ANCHOR" must be added to isInterior in world.lua & minimap check in ui.lua>

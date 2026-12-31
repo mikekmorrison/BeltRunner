@@ -156,7 +156,7 @@ end
 local function damageCoverAt(px, py, dmg)
     local E = S.Explore
     if not E or not E.map then return end
-    if S.Game.map_id ~= "HUB_DUNGEON" and S.Game.map_id ~= "BOARDING" and S.Game.map_id ~= "SLUM_HIDEOUT" and S.Game.map_id ~= "MARS_LOCKUP" then return end
+    if S.Game.map_id ~= "HUB_DUNGEON" and S.Game.map_id ~= "BOARDING" and S.Game.map_id ~= "SLUM_HIDEOUT" and S.Game.map_id ~= "MARS_LOCKUP" and S.Game.map_id ~= "MARS_SHAFT" then return end
     local c = math.floor(px / Data.TILE_S) + 1
     local r = math.floor(py / Data.TILE_S) + 1
     if r >= 1 and r <= E.rows and c >= 1 and c <= E.cols and E.map[r][c] == 2 then
@@ -176,7 +176,7 @@ function Combat.detonateBlast(gx, gy, radius, dmg)
     SFX.play("explosion", 0.15); S.addShake(5.5, 0.26); S.addFlash(Data.PAL.amber, 0.08); S.addHitstop(0.035)
     Combat.spawnSpark(gx, gy, Data.PAL.amber, 24); Combat.spawnSpark(gx, gy, Data.PAL.warn, 12)
 
-    if S.Game.map_id == "HUB_DUNGEON" or S.Game.map_id == "BOARDING" or S.Game.map_id == "SLUM_HIDEOUT" or S.Game.map_id == "MARS_LOCKUP" then
+    if S.Game.map_id == "HUB_DUNGEON" or S.Game.map_id == "BOARDING" or S.Game.map_id == "SLUM_HIDEOUT" or S.Game.map_id == "MARS_LOCKUP" or S.Game.map_id == "MARS_SHAFT" then
         local cr0 = math.floor((gy - radius) / Data.TILE_S) + 1
         local cr1 = math.floor((gy + radius) / Data.TILE_S) + 1
         local cc0 = math.floor((gx - radius) / Data.TILE_S) + 1

@@ -4,7 +4,7 @@
 
 local Data = {}
 
-Data.VERSION = "v5.91 HD"
+Data.VERSION = "v6.0 HD"
 Data.SHIP_NAME = "DAWNTREADER IV"
 Data.AI_NAME = "MORT-7"
 Data.VW = 640

@@ -2,10 +2,10 @@
 
 Hard-sci-fi grounded tactical RPG for the **Anbernic RG35XX SP** (`640x480`, muOS / PortMaster, **LÖVE2D 11.5 / LuaJIT**), inspired by *The Expanse*.
 
-- **Current Release:** `v5.91 HD` (**Mars District 1 — Olympus Military Dome** + static NPC interaction crash fix)
+- **Current Release:** `v6.0 HD` (**Mars District 2 — Mariner Valley Foundry** + `MARS_SHAFT` micro-dungeon)
 - **Docs & Rules:** [`BELT_RUNNER_WIKI_AND_RULEBOOK.md`](BELT_RUNNER_WIKI_AND_RULEBOOK.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`AI_TEAM_PROTOCOL.md`](AI_TEAM_PROTOCOL.md)
 
-![Olympus Military Dome 1:1 Engine Preview](docs/previews/preview_v59_engine_1to1.png)
+![Mariner Valley Foundry 1:1 Engine Preview](docs/previews/preview_v60_engine_1to1.png)
 
 ## One-Tap OTA Updates (RG35XX SP / muOS)
 
@@ -15,7 +15,7 @@ Hard-sci-fi grounded tactical RPG for the **Anbernic RG35XX SP** (`640x480`, muO
 
 ## Manual Install
 
-Download the latest source zip from [**Releases**](https://github.com/mikekmorrison/BeltRunner/releases/latest) (or `BeltRunner_v5.9_HD.zip` from Google Drive), unzip it, and copy `main.lua`, `src/`, and `assets/` into your `BeltRunner/` port folder.
+Download the latest source zip from [**Releases**](https://github.com/mikekmorrison/BeltRunner/releases/latest) (or `BeltRunner_v6.0_HD.zip` from Google Drive), unzip it, and copy `main.lua`, `src/`, and `assets/` into your `BeltRunner/` port folder.
 
 *(macOS users: run `dot_clean -m /Volumes/YOUR_SD/ports/BeltRunner && sync` before ejecting.)*
 

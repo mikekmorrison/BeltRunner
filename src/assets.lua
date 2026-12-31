@@ -17,6 +17,7 @@ local Assets = {
     buildings = {},
     earth = {},
     mars = {},
+    mars2 = {},
     ships = {},
     plumes = nil,
     plume_quads = {},
@@ -178,6 +179,26 @@ function Assets.init()
         Assets.mars[mk] = safeLoadImage("assets/mars/" .. mk .. ".png")
     end
     Assets.mars.npc_mcrn_armor = Assets.earth.npc_mcrn_armor
+
+    -- v6.0 HD: Real sliced Mariner Valley Foundry (MARS_D2) PNGs (23 new + reused M1/Earth sprites)
+    local mars2Keys = {
+        "tile_canyon_dirt", "tile_foundry_plate", "tile_rail_gravel", "tile_civ_concrete",
+        "red_dust_canteen", "frontier_office", "vallis_shipyard", "rail_bunker", "ore_shaft",
+        "terraform_tower", "railgun_gantry", "ore_crawler", "worker_shack_a", "worker_shack_b",
+        "supply_shop", "noodle_cart_mars", "crane_yellow", "fuel_tanks", "rail_track_seg", "canyon_rock",
+        "npc_smelter_boss", "npc_canyon_miner", "npc_union_rep"
+    }
+    for _, m2k in ipairs(mars2Keys) do
+        Assets.mars2[m2k] = safeLoadImage("assets/mars2/" .. m2k .. ".png")
+    end
+    for _, rk in ipairs({
+        "tile_tarmac", "mars_pad", "mars_maglev", "hab_barracks", "power_substation",
+        "cafe_tables", "vending_kiosk", "holo_sign_post", "hydro_planter", "rec_bench",
+        "ammo_pallet", "barricade_mcrn", "dome_lamp", "terraform_vent", "comm_dish", "apc_rover",
+        "npc_foundry_tech", "npc_dust_runner", "npc_mcrn_armor"
+    }) do
+        Assets.mars2[rk] = Assets.mars[rk]
+    end
 
     Assets.loaded = (Assets.tileset ~= nil and Assets.chars ~= nil)
 end

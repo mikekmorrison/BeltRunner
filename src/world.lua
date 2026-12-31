@@ -7,6 +7,7 @@ local S = require("src.state")
 local SFX = require("src.sfx")
 local EarthHub = require("src.hubs.earth")
 local MarsHub = require("src.hubs.mars")
+local MarsD2Hub = require("src.hubs.mars_d2")
 
 local World = {}
 
@@ -116,6 +117,10 @@ function World.getCurrentRoomName()
     elseif mid == "INT_WAR_MESS" then return "WAR COLLEGE MESS"
     elseif mid == "INT_MCRN_DEPOT" then return "MCRN LOGISTICS DEPOT"
     elseif mid == "MARS_LOCKUP" then return "OPA CAPACITOR LOCKUP"
+    elseif mid == "INT_MARS_CANTEEN" then return "RED DUST CANTEEN"
+    elseif mid == "INT_MARS_FRONTIER" then return "MCRN FRONTIER OFFICE"
+    elseif mid == "INT_VALLIS_YARD" then return "VALLIS SHIPYARD"
+    elseif mid == "MARS_SHAFT" then return "SMUGGLER ORE SHAFT"
     elseif mid == "HUB_TOWN" then return dist.name
     elseif mid == "HUB_DUNGEON" then return dist.dungeon
     elseif mid == "BOARDING" then
@@ -234,6 +239,9 @@ function World.startDoorTransition(building, target_mode, custom_msg, is_exit)
         elseif target_mode == "MARS_LOCKUP" then
             if S.Hooks.saveCheckpoint then S.Hooks.saveCheckpoint() end
             World.loadMap("MARS_LOCKUP", "BREACHED OPA CAPACITOR LOCKUP! Clear the smugglers!")
+        elseif target_mode == "MARS_SHAFT" then
+            if S.Hooks.saveCheckpoint then S.Hooks.saveCheckpoint() end
+            World.loadMap("MARS_SHAFT", "BREACHED SMUGGLER ORE SHAFT! Clear the salvage crew!")
         elseif target_mode == "HUB_DUNGEON" then
             if S.Hooks.saveCheckpoint then S.Hooks.saveCheckpoint() end
             World.loadMap("HUB_DUNGEON", "")
@@ -1107,14 +1115,15 @@ function World.loadMap(mode, customMsg, opts)
     S.PartySelect.active = false
     World.initAmbientParticles(mode)
 
-    local isInterior = (mode == "INT_CANTINA" or mode == "INT_OFFICE" or mode == "INT_DEPOT" or mode == "INT_EMBASSY" or mode == "INT_SLUM_SHOP" or mode == "INT_MCRN_CMD" or mode == "INT_WAR_MESS" or mode == "INT_MCRN_DEPOT")
+    local isInterior = (mode == "INT_CANTINA" or mode == "INT_OFFICE" or mode == "INT_DEPOT" or mode == "INT_EMBASSY" or mode == "INT_SLUM_SHOP" or mode == "INT_MCRN_CMD" or mode == "INT_WAR_MESS" or mode == "INT_MCRN_DEPOT" or mode == "INT_MARS_CANTEEN" or mode == "INT_MARS_FRONTIER" or mode == "INT_VALLIS_YARD")
     local isShip = (mode == "SHIP")
     local sc = S.getShipClass()
     local isEarthD1 = (mode == "HUB_TOWN" and S.Game.hub_idx == 1 and (S.Game.district_idx or 1) == 1)
     local isMarsD1  = (mode == "HUB_TOWN" and S.Game.hub_idx == 3 and (S.Game.district_idx or 1) == 1)
-    local isHideout = (mode == "SLUM_HIDEOUT" or mode == "MARS_LOCKUP")
-    local rows = isInterior and 18 or (isHideout and 18 or (isEarthD1 and EarthHub.ROWS or (isMarsD1 and MarsHub.ROWS or (isShip and 29 or Data.MAP_ROWS))))
-    local cols = isInterior and 24 or (isHideout and 24 or (isEarthD1 and EarthHub.COLS or (isMarsD1 and MarsHub.COLS or (isShip and ((sc.id == "VANGUARD" or sc.id == "MULE") and 36 or 34) or Data.MAP_COLS))))
+    local isMarsD2  = (mode == "HUB_TOWN" and S.Game.hub_idx == 3 and (S.Game.district_idx or 1) == 2)
+    local isHideout = (mode == "SLUM_HIDEOUT" or mode == "MARS_LOCKUP" or mode == "MARS_SHAFT")
+    local rows = isInterior and 18 or (isHideout and 18 or (isEarthD1 and EarthHub.ROWS or (isMarsD1 and MarsHub.ROWS or (isMarsD2 and MarsD2Hub.ROWS or (isShip and 29 or Data.MAP_ROWS)))))
+    local cols = isInterior and 24 or (isHideout and 24 or (isEarthD1 and EarthHub.COLS or (isMarsD1 and MarsHub.COLS or (isMarsD2 and MarsD2Hub.COLS or (isShip and ((sc.id == "VANGUARD" or sc.id == "MULE") and 36 or 34) or Data.MAP_COLS)))))
     local map_w = cols * Data.TILE_S
     local map_h = rows * Data.TILE_S
 
@@ -1168,6 +1177,8 @@ function World.loadMap(mode, customMsg, opts)
             EarthHub.build(E, hub, dist, opts)
         elseif S.Game.hub_idx == 3 and (S.Game.district_idx or 1) == 1 then
             MarsHub.build(E, hub, dist, opts)
+        elseif S.Game.hub_idx == 3 and (S.Game.district_idx or 1) == 2 then
+            MarsD2Hub.build(E, hub, dist, opts)
         else
             buildUniqueHub(E, hub, dist, opts)
         end
@@ -1204,6 +1215,58 @@ function World.loadMap(mode, customMsg, opts)
         populateCombatRooms(E, rooms, spawnPos, vaultPos, enemySpots)
         E.player.x, E.player.y = spawnPos[1], spawnPos[2]
         E.player.dx, E.player.dy = 0, -1
+
+    elseif mode == "MARS_SHAFT" then
+        -- 1-room canyon ore shaft breach below Mariner Valley Foundry!
+        buildRoom(E.map, rows, cols, 2, 2, 16, 23, 28, 1)
+        E.map[4][12] = 4; E.map[4][13] = 4
+        local spawnPos = { 12.5 * Data.TILE_S, 14.2 * Data.TILE_S }
+        local vaultPos = { 12.5 * Data.TILE_S, 4.0 * Data.TILE_S }
+        local rooms = { { r1 = 3, c1 = 3, r2 = 15, c2 = 22, cover = 7 } }
+        local enemySpots = {
+            { 5.5 * Data.TILE_S, 6.5 * Data.TILE_S, "GRUNT" },
+            { 9.0 * Data.TILE_S, 5.5 * Data.TILE_S, "BRUISER" },
+            { 15.0 * Data.TILE_S, 6.0 * Data.TILE_S, "DRONE" },
+            { 18.5 * Data.TILE_S, 7.5 * Data.TILE_S, "SNIPER" },
+            { 12.5 * Data.TILE_S, 8.2 * Data.TILE_S, "GRUNT" }
+        }
+        populateCombatRooms(E, rooms, spawnPos, vaultPos, enemySpots)
+        E.player.x, E.player.y = spawnPos[1], spawnPos[2]
+        E.player.dx, E.player.dy = 0, -1
+
+    elseif mode == "INT_MARS_FRONTIER" then
+        buildRoom(E.map, rows, cols, 2, 3, 16, 22, 14, 1)
+        fillRect(E.map, rows, cols, 6, 6, 6, 19, 17)
+        E.map[9][5] = 18; E.map[12][5] = 18; E.map[9][20] = 18; E.map[12][20] = 18
+        fillRect(E.map, rows, cols, 15, 11, 15, 13, 8); E.map[16][12] = 8
+        table.insert(E.decals, { r = 3, c = 5, tc = 3, tr = 6 }); table.insert(E.decals, { r = 3, c = 20, tc = 3, tr = 6 })
+        table.insert(E.npcs, { x = 9.5 * Data.TILE_S,  y = 4.6 * Data.TILE_S, name = hub.officer, role = "FRONTIER DISPATCH (JOBS)", modal = "OFFICE_JOBS", npc_idx = 3, portrait_idx = 6 })
+        table.insert(E.npcs, { x = 15.5 * Data.TILE_S, y = 4.6 * Data.TILE_S, name = "Survey Officer", role = "PERMITS, LOANS & REP", modal = "OFFICE_PERMITS", npc_idx = 3, portrait_idx = 6 })
+        table.insert(E.npcs, { x = 5.5 * Data.TILE_S,  y = 13.5 * Data.TILE_S, name = "Frontier Sentry", role = "MCRN OUTPOST GUARD", chatter = "Dust storm rolled in off the rift wall. Keep your transponder hot.", npc_idx = 3, portrait_idx = 6 })
+        E.player.x, E.player.y = 12 * Data.TILE_S, 13.5 * Data.TILE_S; E.player.dx, E.player.dy = 0, -1
+
+    elseif mode == "INT_MARS_CANTEEN" then
+        buildRoom(E.map, rows, cols, 2, 2, 16, 23, 25, 1)
+        fillRect(E.map, rows, cols, 6, 5, 6, 19, 17)
+        E.map[10][5] = 18; E.map[10][6] = 18; E.map[13][5] = 18; E.map[13][6] = 18
+        E.map[10][18] = 18; E.map[10][19] = 18; E.map[13][18] = 18; E.map[13][19] = 18
+        fillRect(E.map, rows, cols, 15, 11, 15, 13, 8); E.map[16][12] = 8
+        table.insert(E.npcs, { x = 8.5 * Data.TILE_S,  y = 4.6 * Data.TILE_S, name = hub.bartender, role = "CANTEEN KEEPER (MORALE & RUMORS)", modal = "CANTINA_BAR", npc_idx = 0, portrait_idx = 1 })
+        table.insert(E.npcs, { x = 12.5 * Data.TILE_S, y = 4.6 * Data.TILE_S, name = hub.fixer, role = "YARD FIXER (CONTRACTS)", modal = "CANTINA_JOBS", npc_idx = 1, portrait_idx = 2 })
+        table.insert(E.npcs, { x = 16.5 * Data.TILE_S, y = 4.6 * Data.TILE_S, name = "Shift Foreman", role = "FOUNDRY CREW (8 ROLES)", modal = "CANTINA_HIRE", npc_idx = 3, portrait_idx = 6 })
+        table.insert(E.npcs, { x = 4.5 * Data.TILE_S,  y = 11.5 * Data.TILE_S, name = "Off-Duty Miner", role = "PATRON", chatter = "Heard drilling rigs stopped near the abandoned ore shaft. Somebody's running contraband down there.", npc_idx = 2, portrait_idx = 3 })
+        E.player.x, E.player.y = 12 * Data.TILE_S, 13.5 * Data.TILE_S; E.player.dx, E.player.dy = 0, -1
+
+    elseif mode == "INT_VALLIS_YARD" then
+        buildRoom(E.map, rows, cols, 2, 2, 16, 23, 28, 1)
+        fillRect(E.map, rows, cols, 6, 5, 6, 18, 17)
+        fillRect(E.map, rows, cols, 9, 20, 11, 21, 7)
+        E.map[11][5] = 2; E.map[12][5] = 2; E.map[13][19] = 2
+        fillRect(E.map, rows, cols, 15, 11, 15, 13, 8); E.map[16][12] = 8
+        table.insert(E.npcs, { x = 7.5 * Data.TILE_S,  y = 4.6 * Data.TILE_S, name = hub.mechanic, role = "YARD DRYDOCK (REPAIRS & FUEL)", modal = "DEPOT_SERVICE", npc_idx = 4, portrait_idx = 5 })
+        table.insert(E.npcs, { x = 12.0 * Data.TILE_S, y = 4.6 * Data.TILE_S, name = "Railgun Machinist", role = "FOUNDRY MODS & GEAR", modal = "DEPOT_MODS", npc_idx = 4, portrait_idx = 5 })
+        table.insert(E.npcs, { x = 16.5 * Data.TILE_S, y = 4.6 * Data.TILE_S, name = "Salvage Broker", role = "SHIPYARD (WORKHORSE HULLS)", modal = "DEPOT_SHIPYARD", npc_idx = 3, portrait_idx = 6 })
+        E.player.x, E.player.y = 12 * Data.TILE_S, 13.5 * Data.TILE_S; E.player.dx, E.player.dy = 0, -1
 
     elseif mode == "INT_MCRN_CMD" then
         buildRoom(E.map, rows, cols, 2, 3, 16, 22, 14, 1)

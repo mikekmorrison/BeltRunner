@@ -1,8 +1,8 @@
 # BELT RUNNER — Canonical Development Wiki, Architecture Guide & Production Rulebook
 
-> **Current Canonical Build:** `BeltRunner_v5.91_HD.zip` (v5.91 HD — GitHub tag `v5.91`)  
-> **Previous Build (Retained):** `BeltRunner_v5.9_HD.zip` (keep current + previous; delete older on next build)  
-> **Last Updated:** December 30, 2026  
+> **Current Canonical Build:** `BeltRunner_v6.0_HD.zip` (v6.0 HD — GitHub tag `v6.0`)  
+> **Previous Build (Retained):** `BeltRunner_v5.91_HD.zip` (keep current + previous; delete older on next build)  
+> **Last Updated:** December 31, 2026  
 > **Target Hardware:** Anbernic RG35XX SP (`640×480` native display, muOS / PortMaster)  
 > **Engine / Language:** LÖVE2D (`love 11.5` / `love.aarch64`) + LuaJIT  
 > **Inspiration & Aesthetic:** Hard-sci-fi grounded tactical RPG inspired by *The Expanse* (*Osiris Reborn* tone) — 16-bit 3/4 overhead pixel art with dark slate/gunmetal plating, industrial amber/cyan UI, high visual density, and stark socioeconomic contrast across Sol.
@@ -54,28 +54,32 @@ Before packaging any `.zip` or standalone `.lua` patch, run automated verificati
 
 ---
 
-## PART 2: ARCHITECTURE & CODEBASE REFERENCE (v5.82 HD)
+## PART 2: ARCHITECTURE & CODEBASE REFERENCE (v6.0 HD)
 
 ### Directory Structure
 ```text
 BeltRunner/
-├── main.lua                     (1,125 lines) Entry point, game loop, input map, scene router, exploration/interaction loop
+├── main.lua                     (1,130 lines) Entry point, game loop, input map, scene router, exploration/interaction loop
 ├── src/
 │   ├── data.lua                 (  772 lines) Version tag, palette, 7 hubs + districts, weapons, armors, ship classes, roles, traits
 │   ├── state.lua                (  622 lines) Persistent S.Game state, stats, rep, ship HP/shield, Sensor FOV math, keyName()
-│   ├── world.lua                (1,330 lines) Map loader, door transitions, 4 ship deckplans, boarding/biome dungeons, interiors, walkers
+│   ├── world.lua                (1,456 lines) Map loader, door transitions, 4 ship deckplans, boarding/biome dungeons, interiors, walkers
 │   ├── hubs/
-│   │   └── earth.lua            (  286 lines) Hub 2.0 Baltimore Under-Port (112x84), 5 ground zones, 5 elevated pads, props & NPCs
+│   │   ├── earth.lua            (  286 lines) Hub 2.0 Baltimore Under-Port (112x84), 5 ground zones, 5 elevated pads, props & NPCs
+│   │   ├── mars.lua             (  353 lines) Hub 2.0 Olympus Military Dome (112x84), 4 elevated pads, Obelisk Plaza, urban infill
+│   │   └── mars_d2.lua          (  325 lines) Hub 2.0 Mariner Valley Foundry (112x84), railgun spine, terraforming plaza, worker village
 │   ├── combat.lua               (2,050 lines) Ground gunplay, AR 3-round burst, SMG falloff, 3x Space Combat, Hazard Gauntlet, modals
 │   ├── ai.lua                   (  514 lines) Squad cover-bounding, corner whisker sliding, breadcrumb trail, 2.5s off-screen warp
-│   ├── ui.lua                   (2,124 lines) 640x480 HUD, 1.35x world camera, viewport culling, Y-sorted PNG props/NPCs, space HUD
-│   ├── assets.lua               (  208 lines) Safe PNG atlas loader (tileset, characters, armed captain, ships, portraits, 30 Earth PNGs)
+│   ├── ui.lua                   (2,206 lines) 640x480 HUD, 1.35x world camera, viewport culling, Y-sorted PNG props/NPCs, space HUD
+│   ├── assets.lua               (  247 lines) Safe PNG atlas loader (tileset, characters, armed captain, ships, portraits, Earth/Mars/Mars2)
 │   ├── dialogue_db.lua          (  353 lines) Contextual crew/MORT-7/local dialogue engine with role-specific fallbacks
 │   ├── save.lua                 (  187 lines) love.filesystem persistent disk saves & mission checkpoints
 │   ├── sfx.lua                  (  145 lines) Procedural retro synth SFX generator (railgun, PDC, shots, doors, alarms, fanfare)
 │   └── fow.lua                  (   58 lines) Pure geometric wall raycast for AI LOS (visual FOW disabled for crisp handheld clarity)
 └── assets/
     ├── earth/                   (30 sliced PNGs: 7 buildings/pads, 12 props/landmarks, 5 32x32 ground tiles, 6 guards/seated NPCs)
+    ├── mars/                    (41 sliced PNGs: Olympus Military Dome buildings, infill dwellings/cafes, tiles, props & NPCs)
+    ├── mars2/                   (23 sliced PNGs: Mariner Valley Foundry buildings, railgun gantry, terraforming tower, tiles & NPCs)
     ├── buildings/               (6 legacy hub exteriors used by non-overhauled planets)
     ├── ships/                   (26 faction & player ship sprites + thruster plumes)
     ├── sprites/                 (characters_hd.png, captain_armed_hd.png, npcs_hd.png, title_art_hd.png)
@@ -137,12 +141,22 @@ BeltRunner/
   * **The Sinking Keg (`INT_CANTINA`), Scrapper Chop Shop (`INT_DEPOT`), Earth Mag-Lev (`TRANSIT_MODAL`), Construction Yard (`HUB_DUNGEON`).**
 * **Living City Details:** Central Solomon Epstein statue fountain, south Scrappy Marketplace (canvas tents, trucks, vans, seated vendors), burn barrels, trash piles, homeless tarp camps, barricades, streetlamps, and interactive seated locals.
 
+### Hub 2.0 — Mars District 1: Olympus Military Dome (v5.9 – v5.91 HD)
+* **41 Real Sliced PNGs (`assets/mars/*.png`):** Zero residual magenta pixels across all 41 assets, including 14 non-interactive urban infill dwellings/cafes/offices/barracks/kiosks for dense *Expanse* storytelling.
+* **4 Symmetrical Elevated Landing Pads (`Pads I–IV`), Unified Holographic Mars Obelisk Plaza, Crimson Parade Spine, 3 Walkable Interiors (`INT_MCRN_CMD`, `INT_WAR_MESS`, `INT_MCRN_DEPOT`), and 1-room `MARS_LOCKUP` ("OPA Capacitor Lockup") breach.**
+* **v5.91 HD Hotfix:** Fixed `main.lua:702` static NPC proximity crash (`bestD`/`best` undeclared nil comparison) and wired `[A]` chatter dialogs for every static guard/local.
+
+### Hub 2.0 — Mars District 2: Mariner Valley Foundry (v6.0 HD)
+* **23 New Sliced PNGs (`assets/mars2/*.png`) + 19 Reused `Assets.mars` Sprites:** Zero residual magenta pixels across all 23 new PNGs (`ore_shaft.png`, `rail_bunker.png`, `canyon_rock.png` rim-polished).
+* **Working-Class Red-Dust Shipyard (`112×84`):** 4 elevated landing pads, horizontal twin-track **Railgun Test Gantry** spine (tiled `rail_track_seg` + hazard borders), civilian **Terraforming Atmospheric Processor** plaza centerpiece, south worker dwelling village, east shipyard infill, 14 static NPCs/sentries, and 7 walkers.
+* **3 Walkable Interiors + Micro-Dungeon:** `INT_MARS_CANTEEN`, `INT_MARS_FRONTIER`, `INT_VALLIS_YARD` (foundry/concrete floors + weathered rust-slate walls) and 1-room **`MARS_SHAFT` ("Smuggler Ore Shaft")** breach with full combat/cover/void parity.
+
 ---
 
 ## PART 4: DEPLOYMENT & TESTING GUIDE (RG35XX SP — muOS)
 
 ### Standard SD Card Install
-1. Download **`BeltRunner_v5.9_HD.zip`** from the **Belt Runner** Google Drive folder and unzip it.
+1. Download **`BeltRunner_v6.0_HD.zip`** from the **Belt Runner** Google Drive folder and unzip it.
 2. On the RG35XX SP SD card, open `/ports/BeltRunner/` and delete the old `main.lua`, `src/`, and `assets/` directories.
 3. Copy the newly unzipped `main.lua`, `src/`, and `assets/` into `/ports/BeltRunner/`. *(Keep your existing `BeltRunner.sh` launcher in `ROMS/Ports/`.)*
 4. **macOS Users (Mandatory):** Remove AppleDouble `._*` metadata files and flush writes before ejecting:
@@ -152,33 +166,32 @@ BeltRunner/
 5. Safely eject and launch **Belt Runner** from **Ports**.
 
 ### Recommended Over-the-Air (OTA) Upgrade Path (No SD Card Swapping)
-* **Local Phone/Mac Wi-Fi (Fastest):** Enable **Secure File Transfer** in muOS (`Configuration → Connectivity → Web Services`), upload the zip over SFTP to `muos.local:2022` (`muos` / `muos`), and run a small unpack script in `ROMS/Ports/`.
-* **One-Tap GitHub OTA (Phone-Only Anywhere):** Upload `BeltRunner_latest.zip` to a GitHub Release from mobile browser and tap an `Update_BeltRunner.sh` script on the SP (`curl -L` + `unzip`).
+* **One-Tap GitHub OTA (Recommended):** Copy `scripts/Update_BeltRunner.sh` into `ROMS/Ports/` next to `BeltRunner.sh` once, then launch **Ports → Update_BeltRunner** on Wi-Fi. It queries GitHub `releases/latest` (`mikekmorrison/BeltRunner`), downloads the tag archive, verifies it with `unzip -tq`, and swaps only `main.lua` / `src/` / `assets/` (saves untouched).
+* **Local Phone/Mac Wi-Fi:** Enable **Secure File Transfer** in muOS (`Configuration → Connectivity → Web Services`), upload the zip over SFTP to `muos.local:2022` (`muos` / `muos`), and unpack into `/ports/BeltRunner/`.
 
 ---
 
 ## PART 5: NEXT STEPS & ROADMAP
 
-### Immediate Playtest Checklist (Verify v5.82 HD on Hardware)
-1. Walk off Pad III at Baltimore Under-Port: confirm zero pink tile grid seams, solid collision around elevated Pads I–V, and clean boarding via Pad III's south ramp.
-2. Walk west to the Martian Embassy: verify MCRN power-armor guards outside, talk to them (`[A]`), and enter `INT_EMBASSY`.
-3. Walk northwest to the Highrise Slums: enter `INT_SLUM_SHOP` and breach `SLUM_HIDEOUT` (confirm zero crash on entry and full armed Captain combat).
-4. Check frame rate across the Epstein Fountain, Scrappy Marketplace, and Pad V takeoff/landing cycle.
+### Immediate Playtest Checklist (Verify v6.0 HD on Hardware)
+1. Ride the **Mars Mag-Lev** from Olympus Military Dome to **Mariner Valley Foundry (`MARS_D2`)**: confirm 4 elevated pads, horizontal railgun test gantry tracks, terraforming atmospheric processor plaza, and zero pink seams.
+2. Walk all 3 new interiors (`INT_MARS_CANTEEN`, `INT_MARS_FRONTIER`, `INT_VALLIS_YARD`) and verify weathered rust-slate walls, Foundry/concrete tiles, NPC modals, and clean doormat exits.
+3. Breach **Smuggler Ore Shaft (`MARS_SHAFT`)** and **Abandoned Rail Bunker (`HUB_DUNGEON`)** — confirm destructible cover, dark outer void, and clean vault extraction return.
+4. Check static NPC `[A]` chatter dialogs and locked 60 FPS across the south worker dwelling village and east shipyard.
 
-### Upcoming Hub 2.0 Planet-by-Planet Rollout (1 Planet per Build, Strict 3-Gate Process)
-Each planet below already has approved design intent and concept direction, ready for Gate 1 magenta sprite sheets + Gate 2 `640×480` 1:1 previews:
+### Upcoming Hub 2.0 Planet-by-Planet Rollout (1 District per Build, Strict 3-Gate Process)
+Each district below follows Gate 1 magenta sprite sheets + Gate 2 `640×480` 1:1 previews + Gate 3 Lua integration:
 
-1. **v5.9 — Earth District 2: Seawall Industrial Yards (`src/hubs/earth_d2.lua`)**
+1. **v6.1 — Earth District 2: Seawall Industrial Yards (`src/hubs/earth_d2.lua`)**
    * *Vibe:* American Kowloon Walled City — stacked welded shipping-container tenements, catwalks, burn barrels, zero UN order.
    * *Signature Feature:* Crumbling concrete seawall along the south/east edge with a **visible, dark, oil-slicked, foaming ocean** lapping against rusted pilings and storm drains.
    * *Content:* **The Rusted Anchor Pub** (built into a beached trawler hulk — cartel jobs & ruthless merc recruits), back-alley contraband chop shop (`+Heat` overclocks), and **3 dungeons** (Flooded Drydock 9 + Container Block Gang Hideout + Seawall Storm-Drain Tunnel).
-2. **v6.0 — Luna District 1: Lovell City Terminal (`src/hubs/luna.lua`)**
+2. **Optional Redo — Earth District 1: Baltimore Under-Port (`src/hubs/earth.lua`)**
+   * *Goal:* Bring Baltimore infill density, signage, and micro-storytelling up to Mars D1/D2 standard.
+3. **v6.2 — Luna District 1: Lovell City Terminal (`src/hubs/luna.lua`)**
    * *Vibe:* Wealthy, sterile UN-controlled lunar moon base — interconnected pressurized domes, glass transit tubes, cratered grey regolith and Earth visible beyond outer dome ribs.
-   * *Content:* Central **Executive Biodome**, glowing **UN Security Checkpoint** (fines/hassles high-heat captains), **Mao-Kwikowski Corporate Concourse**, upscale **Copernicus Lounge** (expensive, high-stat Pilots/EW/ex-UNN officers), sterile **Port Authority Drydock** (top-tier legal retrofits), and **Maintenance Tunnel 4B**.
-3. **v6.1 — Mars & Phobos Overhaul (`src/hubs/mars.lua`, `src/hubs/phobos.lua`)**
-   * *Olympus Military Dome:* Fortified MCRN garrison concourse, armored parade spine, War College Mess, and Sub-Surface Silo.
-   * *Phobos Orbital Foundry:* Zero-G industrial steel catwalks suspended over open slag/void chasms.
-4. **v6.2 — The Belt & Wild Space (`src/hubs/ceres.lua`, `src/hubs/tycho.lua`, `src/hubs/wild.lua`)**
-   * *Ceres Central Docks*, *Tycho Construction Ring*, and *Somnambulist Haven* (ice-cavern freebooter port).
-5. **v6.3+ — Story Mode & Campaign Arc:**
-   * Multi-act narrative tying Baltimore, Lovell City, Olympus, and the Belt together with persistent faction consequences, custom mission chains, and boss encounters.
+   * *Content:* Central **Executive Biodome**, glowing **UN Security Checkpoint**, **Mao-Kwikowski Corporate Concourse**, **Copernicus Lounge**, **Port Authority Drydock**, and **Maintenance Tunnel 4B**.
+4. **v6.3 — Phobos, The Belt & Wild Space (`src/hubs/phobos.lua`, `ceres.lua`, `tycho.lua`, `wild.lua`)**
+   * *Phobos Orbital Foundry*, *Ceres Central Docks*, *Tycho Construction Ring*, and *Somnambulist Haven*.
+5. **v6.4+ — Story Mode & Campaign Arc:**
+   * Multi-act narrative tying Baltimore, Lovell City, Olympus, Mariner Valley, and the Belt together with persistent faction consequences, custom mission chains, and boss encounters.

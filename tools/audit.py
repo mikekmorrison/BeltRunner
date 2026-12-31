@@ -110,9 +110,9 @@ for f in lua_files:
         if "%" not in ap and not ap.endswith("/") and not (ROOT / ap).is_file():
             errors.append(f"{rel}: missing asset '{ap}'")
 
-# Check earthKeys / marsKeys 1:1 with disk
+# Check earthKeys / marsKeys / mars2Keys 1:1 with disk
 at = (ROOT / "src/assets.lua").read_text()
-for varname, folder in (("earthKeys", "earth"), ("marsKeys", "mars")):
+for varname, folder in (("earthKeys", "earth"), ("marsKeys", "mars"), ("mars2Keys", "mars2")):
     m = re.search(rf"local\s+{varname}\s*=\s*\{{([^}}]+)\}}", at)
     if m:
         keys = set(re.findall(r'"([^"]+)"', m.group(1)))

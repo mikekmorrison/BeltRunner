@@ -678,7 +678,7 @@ end
 local function drawCornerRadarOrLocation()
     local E = S.Explore
     local mid = S.Game.map_id
-    if mid == "SHIP" or mid == "INT_CANTINA" or mid == "INT_OFFICE" or mid == "INT_DEPOT" or mid == "INT_EMBASSY" or mid == "INT_SLUM_SHOP" or mid == "INT_MCRN_CMD" or mid == "INT_WAR_MESS" or mid == "INT_MCRN_DEPOT" then
+    if mid == "SHIP" or mid == "INT_CANTINA" or mid == "INT_OFFICE" or mid == "INT_DEPOT" or mid == "INT_EMBASSY" or mid == "INT_SLUM_SHOP" or mid == "INT_MCRN_CMD" or mid == "INT_WAR_MESS" or mid == "INT_MCRN_DEPOT" or mid == "INT_MARS_CANTEEN" or mid == "INT_MARS_FRONTIER" or mid == "INT_VALLIS_YARD" then
         local roomTxt = World.getCurrentRoomName()
         drawPanel(VW - 236, 48, 228, 28, PAL.brass, 0.90)
         setFont("sm"); love.graphics.setColor(PAL.amber); love.graphics.printf(roomTxt, VW - 232, 54, 220, "center")
@@ -705,6 +705,7 @@ end
 
 local function getHubAssets(E)
     if E and E.asset_ns == "mars" then return Assets.mars end
+    if E and E.asset_ns == "mars2" then return Assets.mars2 end
     return Assets.earth
 end
 
@@ -844,7 +845,7 @@ local function drawWorldTile(E, r, c, t, x, y, hub, anim2)
     end
 
     if t == 0 then
-        if map_id == "SHIP" or map_id == "BOARDING" or map_id == "HUB_DUNGEON" or map_id == "SLUM_HIDEOUT" or map_id == "MARS_LOCKUP" or (map_id == "HUB_TOWN" and hub.id == "PHOBOS") then
+        if map_id == "SHIP" or map_id == "BOARDING" or map_id == "HUB_DUNGEON" or map_id == "SLUM_HIDEOUT" or map_id == "MARS_LOCKUP" or map_id == "MARS_SHAFT" or (map_id == "HUB_TOWN" and hub.id == "PHOBOS") then
             Assets.drawTile(7, 0, x, y)
         elseif hub.theme == "BALTIMORE" then Assets.drawTile(((r + c) % 2 == 0) and 0 or 1, 1, x, y)
         elseif hub.theme == "LUNA" then Assets.drawTile(((r + c) % 2 == 0) and 4 or 5, 1, x, y)
@@ -875,6 +876,10 @@ local function drawWorldTile(E, r, c, t, x, y, hub, anim2)
             if Assets.mars and Assets.mars.tile_parade then love.graphics.draw(Assets.mars.tile_parade, x, y) else Assets.drawTile(0, 7, x, y) end
         elseif map_id == "INT_MCRN_DEPOT" then
             if Assets.mars and Assets.mars.tile_service then love.graphics.draw(Assets.mars.tile_service, x, y) else Assets.drawTile(3, 7, x, y) end
+        elseif map_id == "INT_MARS_FRONTIER" or map_id == "INT_VALLIS_YARD" then
+            if Assets.mars2 and Assets.mars2.tile_foundry_plate then love.graphics.draw(Assets.mars2.tile_foundry_plate, x, y) else Assets.drawTile(3, 7, x, y) end
+        elseif map_id == "INT_MARS_CANTEEN" then
+            if Assets.mars2 and Assets.mars2.tile_civ_concrete then love.graphics.draw(Assets.mars2.tile_civ_concrete, x, y) else Assets.drawTile(0, 7, x, y) end
         elseif map_id == "INT_EMBASSY" then
             if Assets.earth and Assets.earth.tile_embassy then love.graphics.draw(Assets.earth.tile_embassy, x, y) else Assets.drawTile(2, 0, x, y) end
         elseif map_id == "SHIP" then
@@ -896,6 +901,10 @@ local function drawWorldTile(E, r, c, t, x, y, hub, anim2)
             love.graphics.setColor(0.76, 0.36, 0.34, 1); Assets.drawTile(7, 2, x, y); love.graphics.setColor(1, 1, 1, 1)
         elseif map_id == "INT_MCRN_CMD" or map_id == "INT_WAR_MESS" or map_id == "INT_MCRN_DEPOT" or map_id == "MARS_LOCKUP" then
             love.graphics.setColor(0.56, 0.28, 0.26, 1); Assets.drawTile(6, 2, x, y); love.graphics.setColor(1, 1, 1, 1)
+        elseif (map_id == "INT_MARS_CANTEEN" or map_id == "INT_MARS_FRONTIER" or map_id == "INT_VALLIS_YARD" or map_id == "MARS_SHAFT") and southWalkable then
+            love.graphics.setColor(0.68, 0.42, 0.34, 1); Assets.drawTile(7, 2, x, y); love.graphics.setColor(1, 1, 1, 1)
+        elseif map_id == "INT_MARS_CANTEEN" or map_id == "INT_MARS_FRONTIER" or map_id == "INT_VALLIS_YARD" or map_id == "MARS_SHAFT" then
+            love.graphics.setColor(0.46, 0.30, 0.26, 1); Assets.drawTile(6, 2, x, y); love.graphics.setColor(1, 1, 1, 1)
         else Assets.drawTile(southWalkable and 7 or 6, 2, x, y) end
     elseif t == 2 then Assets.drawTile(7, 3, x, y)
     elseif t == 3 then Assets.drawTile(0, 3, x, y)
@@ -1032,6 +1041,31 @@ function UI.drawExplore(Input)
         love.graphics.setColor(1, 1, 1, 1)
     end
 
+    -- v6.0 HD: Painted hazard rails & twin-track railgun spine for Mariner Valley Foundry (MARS_D2)
+    if E.hub_style == "MARS_D2" then
+        love.graphics.setColor(0.82, 0.61, 0.18, 0.72)
+        love.graphics.rectangle("fill", 6 * TS, 27 * TS, 100 * TS, 6)
+        love.graphics.rectangle("fill", 6 * TS, 40 * TS, 100 * TS, 6)
+        love.graphics.setLineWidth(4)
+        love.graphics.rectangle("line", 67 * TS, 41 * TS, 39 * TS, 31 * TS)
+        -- Civilian atmospheric processor plaza teal border
+        love.graphics.setColor(0.24, 0.62, 0.64, 0.72)
+        love.graphics.rectangle("line", 36 * TS, 44 * TS, 30 * TS, 26 * TS)
+        love.graphics.setLineWidth(1)
+        love.graphics.setColor(1, 1, 1, 1)
+        local railImg = Assets.mars2 and Assets.mars2.rail_track_seg
+        if railImg then
+            local ry = 33 * TS
+            if ry + 64 >= camY - 32 and ry <= camY + visH + 32 then
+                for rx = 4 * TS, 108 * TS - 1, 192 do
+                    if rx + 192 >= camX - 32 and rx <= camX + visW + 32 then
+                        love.graphics.draw(railImg, rx, ry)
+                    end
+                end
+            end
+        end
+    end
+
     -- v5.8/v5.9 HD: Elevated Starship Landing Pads (Solid Platforms + True-Scale Ships!)
     if E.dock_pads then
         local hset = getHubAssets(E)
@@ -1113,7 +1147,7 @@ function UI.drawExplore(Input)
     table.sort(actors, function(a, b) return a.y < b.y end)
 
     local capRow = (Data.ARMORS[S.Game.armor_idx] and Data.ARMORS[S.Game.armor_idx].sprite_row) or 0
-    local isCombatMap = (S.Game.map_id == "HUB_DUNGEON" or S.Game.map_id == "BOARDING" or S.Game.map_id == "SLUM_HIDEOUT" or S.Game.map_id == "MARS_LOCKUP")
+    local isCombatMap = (S.Game.map_id == "HUB_DUNGEON" or S.Game.map_id == "BOARDING" or S.Game.map_id == "SLUM_HIDEOUT" or S.Game.map_id == "MARS_LOCKUP" or S.Game.map_id == "MARS_SHAFT")
     local hset = getHubAssets(E)
 
     for _, act in ipairs(actors) do
