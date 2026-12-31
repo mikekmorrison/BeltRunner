@@ -697,14 +697,12 @@ local function updateExplore(dt)
         end
 
         local nearWalk, bestWD = nil, 46
+        local nearStatic, bestSD = nil, 54
         for _, sn in ipairs(E.static_npcs or {}) do
             local d = S.dist2d(p.x, p.y, sn.x, sn.y)
-            if d < 54 and d < bestD then
-                bestD = d
-                best = { x = sn.x, y = sn.y - 44, fn = function()
-                    SFX.play("ui_ok")
-                    S.openDialog(sn.name, sn.role, sn.chatter, sn.portrait_idx or 3)
-                end }
+            if d < bestSD then
+                bestSD = d
+                nearStatic = sn
             end
         end
         for _, wk in ipairs(E.walkers or {}) do
@@ -714,6 +712,13 @@ local function updateExplore(dt)
 
         if nearDoor then
             E.interact_target = { x = nearDoor.door_x, y = nearDoor.door_y - 6, label = string.format("[%s] Enter %s (%s)", kA, nearDoor.sign, nearDoor.sub) }
+        elseif nearStatic then
+            E.interact_target = { x = nearStatic.x, y = nearStatic.y - 26, label = string.format("[%s] Talk to %s (%s)", kA, nearStatic.name, nearStatic.role) }
+            if Input.pressed["a"] then
+                SFX.play("ui_ok")
+                S.openDialog(nearStatic.name, nearStatic.role, "\"" .. (nearStatic.chatter or "Move along, spacer.") .. "\"", nearStatic.portrait_idx or 3)
+                return
+            end
         elseif nearWalk then
             E.interact_target = { x = nearWalk.x, y = nearWalk.y - 16, label = string.format("[%s] Chat with %s (%s)", kA, nearWalk.name, nearWalk.role) }
             if Input.pressed["a"] then

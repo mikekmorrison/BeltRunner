@@ -1,7 +1,7 @@
 # BELT RUNNER — Master Change Log & Staging Tracker
 
-> **Current Canonical Build:** `BeltRunner_v5.9_HD.zip` (v5.9 HD)  
-> **Previous Build (Retained):** `BeltRunner_v5.82_HD.zip` (v5.82 HD — delete when next build ships; `v5.81` trashed)  
+> **Current Canonical Build:** `BeltRunner_v5.91_HD.zip` (v5.91 HD — GitHub tag `v5.91`)  
+> **Previous Build (Retained):** `BeltRunner_v5.9_HD.zip` (v5.9 HD — delete when next build ships; `v5.82` trashed)  
 > **Retention Policy:** Always keep **current + previous** version in Drive; trash the older archive when a new build ships.  
 > **Target Platform:** Anbernic RG35XX SP (`640x480`, muOS / PortMaster, LÖVE2D 11.5 / LuaJIT)  
 > **Rulebook & Architecture Reference:** `BELT_RUNNER_WIKI_AND_RULEBOOK.md`  
@@ -13,11 +13,11 @@
 
 *Rules: Do NOT build or export a new zip until the user explicitly commands **Execute** (or names a specific bucket). Any AI logging new feedback appends a ticket below with `[OPEN]` status.*
 
-### Pending Hardware Playtest (Verify v5.9 HD on RG35XX SP)
-- [ ] **TEST-01:** Dock at Mars → **Olympus Military Dome (`MARS_D1`)**: verify 4 symmetrical elevated pads (`I–IV`), Pad III south boarding ramp, Pad IV ambient shuttle cycle, and walking cleanly through the Security Checkpoint archway.
+### Pending Hardware Playtest (Verify v5.91 HD on RG35XX SP)
+- [ ] **TEST-01:** Dock at Mars → **Olympus Military Dome (`MARS_D1`)**: approach MCRN sentries/marines & static locals, confirm **zero crash**, `[A]` prompt shows cleanly, and dialog opens (also spot-check Baltimore static NPCs).
 - [ ] **TEST-02:** Walk all 3 new interiors — `INT_MCRN_CMD`, `INT_WAR_MESS`, and `INT_MCRN_DEPOT` — verify crimson-slate interior walls, Mars floor tiles, NPC modals, and clean doormat exits.
 - [ ] **TEST-03:** Breach **OPA Capacitor Lockup (`MARS_LOCKUP`)** and **Sub-Surface Silo (`HUB_DUNGEON`)** — verify zero combat crash, destructible cover with bullets/grenades, dark outer void tiles, and vault extraction return.
-- [ ] **TEST-04:** Verify locked 60 FPS across the dense 41-PNG city (Ramen/Mess/Cafe strip, Obelisk Plaza, Mag-Lev concourse, Silo garrison) plus Earth `v5.82` regression check.
+- [ ] **TEST-04:** Verify locked 60 FPS across the dense 41-PNG city (Ramen/Mess/Cafe strip, Obelisk Plaza, Mag-Lev concourse, Silo garrison).
 
 ### Queued Hub 2.0 Rollout Buckets (Strict 3-Gate Asset Pipeline Required)
 - **[QUEUED] v6.0 — Mars District 2: Mariner Valley Foundry (`src/hubs/mars_d2.lua`)**
@@ -34,7 +34,13 @@
 
 ## RELEASE HISTORY
 
-### [v5.9 HD] — 2026-12-30 *(Current Canonical Build)*
+### [v5.91 HD] — 2026-12-30 *(Current Canonical Build — Hotfix)*
+**Owner:** Antigravity | **GitHub Tag:** `v5.91` | **Build Artifact:** `BeltRunner_v5.91_HD.zip`
+- **Fixed:** Critical crash `main.lua:702: attempt to compare number with nil` when approaching any static NPC/sentry in `HUB_TOWN` (both Mars Dome and Baltimore). Replaced undeclared `bestD`/`best` dead code with `local nearStatic, bestSD = nil, 54`, properly wired `E.interact_target`, and enabled `[A]` chatter dialogs for every static guard/civilian.
+- **Changed:** Bumped `Data.VERSION` to `"v5.91 HD"`. Verified no other undeclared `bestD`/`best` references exist across all 14 Lua files.
+- **Static Audit:** `python3 tools/audit.py .` PASS (0 errors).
+
+### [v5.9 HD] — 2026-12-30 *(Previous Build — Retained)*
 **Owner:** Antigravity | **Verified By:** User (Gate 2) | **Build Artifact:** `BeltRunner_v5.9_HD.zip`
 - **Added (`src/hubs/mars.lua`):** Full Hub 2.0 overhaul of **Mars District 1 — Olympus Military Dome (`112x84`)** with 4 symmetrical elevated landing pads (`Pads I–IV`, Pad III boarding ramp, Pad IV ambient courier shuttle), Security Checkpoint archway, unified **Holographic Mars Obelisk Plaza**, crimson Parade Spine decals, 5 distinct ground zones (`tile_parade`, `tile_command`, `tile_tarmac`, `tile_service`, `tile_regolith`), 14 static Martian NPCs/sentries, and 7 patrolling walkers.
 - **Added (41 Sliced PNGs in `assets/mars/`):** Zero strict / zero soft / zero purple-tint magenta across all 41 assets (12px interior inset on ground tiles; hologram/strobe bleed cleaned). Includes **14 non-interactive urban infill buildings/props** (dwellings, corner coffee cafe, neon ramen shop, med-clinic, civic office, enlisted barracks, officer tower, fusion power substation + cafe tables, vending kiosks, holographic wayfinding pylon, hydro-planters, benches, news terminals) placed with solid collision for dense *Expanse* visual storytelling.

@@ -2,7 +2,7 @@
 
 Hard-sci-fi grounded tactical RPG for the **Anbernic RG35XX SP** (`640x480`, muOS / PortMaster, **LÖVE2D 11.5 / LuaJIT**), inspired by *The Expanse*.
 
-- **Current Release:** `v5.9 HD` (**Mars District 1 — Olympus Military Dome**)
+- **Current Release:** `v5.91 HD` (**Mars District 1 — Olympus Military Dome** + static NPC interaction crash fix)
 - **Docs & Rules:** [`BELT_RUNNER_WIKI_AND_RULEBOOK.md`](BELT_RUNNER_WIKI_AND_RULEBOOK.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`AI_TEAM_PROTOCOL.md`](AI_TEAM_PROTOCOL.md)
 
 ![Olympus Military Dome 1:1 Engine Preview](docs/previews/preview_v59_engine_1to1.png)

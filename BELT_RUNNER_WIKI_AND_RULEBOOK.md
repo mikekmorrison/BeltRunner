@@ -1,7 +1,7 @@
 # BELT RUNNER — Canonical Development Wiki, Architecture Guide & Production Rulebook
 
-> **Current Canonical Build:** `BeltRunner_v5.9_HD.zip` (v5.9 HD)  
-> **Previous Build (Retained):** `BeltRunner_v5.82_HD.zip` (keep current + previous; delete older on next build)  
+> **Current Canonical Build:** `BeltRunner_v5.91_HD.zip` (v5.91 HD — GitHub tag `v5.91`)  
+> **Previous Build (Retained):** `BeltRunner_v5.9_HD.zip` (keep current + previous; delete older on next build)  
 > **Last Updated:** December 30, 2026  
 > **Target Hardware:** Anbernic RG35XX SP (`640×480` native display, muOS / PortMaster)  
 > **Engine / Language:** LÖVE2D (`love 11.5` / `love.aarch64`) + LuaJIT  
